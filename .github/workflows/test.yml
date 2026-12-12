@@ -10,6 +10,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   # ============================================================================
   # Headless Debug — canonical runtime + rendering tests
@@ -17,6 +20,7 @@ jobs:
   headless-debug:
     name: "Headless Debug"
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -45,6 +49,7 @@ jobs:
   headless-release:
     name: "Headless Release"
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -68,6 +73,7 @@ jobs:
   tsan:
     name: "ThreadSanitizer"
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -93,6 +99,7 @@ jobs:
   asan-ubsan:
     name: "ASan + UBSan"
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -116,6 +123,7 @@ jobs:
   vulkan-validation:
     name: "Vulkan Validation (lavapipe)"
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -144,6 +152,7 @@ jobs:
   docs:
     name: "Documentation"
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
