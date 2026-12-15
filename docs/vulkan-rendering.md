@@ -24,16 +24,16 @@ Khronos validation layer with zero diagnostics, and exercised in CI on Mesa lava
 `VulkanContext` requests the highest instance API the loader supports (up to 1.3), then
 computes the **effective API** as `min(instance version, device version)`. Feature structs
 (`VkPhysicalDeviceVulkan13Features`, `VkPhysicalDeviceVulkan12Features`) are chained into
-`vkCreateDevice` only when the *effective* API covers them — chaining a 1.3 struct under an
+`vkCreateDevice` only when the *effective* API covers them; chaining a 1.3 struct under an
 effective 1.2 API is a spec violation (`VUID-VkDeviceCreateInfo-pNext-pNext`) that some
 drivers tolerate and others (correctly) reject.
 
 The context queries both feature structs in one chained `vkGetPhysicalDeviceFeatures2` call
 and enables, only when the device advertises them:
 
-- **Synchronization 2** (1.3) — unlocks `vkQueueSubmit2` and stage/access-scoped submit infos
-- **Timeline semaphores** (1.2) — unlocks fence-free CPU/GPU frame pacing
-- **Descriptor indexing** (1.2) — the full bindless combination: runtime-sized arrays,
+- **Synchronization 2** (1.3); unlocks `vkQueueSubmit2` and stage/access-scoped submit infos
+- **Timeline semaphores** (1.2); unlocks fence-free CPU/GPU frame pacing
+- **Descriptor indexing** (1.2); the full bindless combination: runtime-sized arrays,
   partially-bound sets, update-after-bind for sampled images and storage buffers, and
   non-uniform array indexing
 
@@ -61,7 +61,7 @@ The renderer records one CPU frame-time sample per successfully presented frame
 (`begin_frame()` → present completion) into a fixed-capacity ring buffer
 (`engine/core/latency_telemetry.hpp`, 4096-sample window, no allocation on the
 record path). `frame_latency_stats()` returns nearest-rank **p50 / p90 / p99 /
-p99.9 / max** over the most recent window — tail latency, not averages.
+p99.9 / max** over the most recent window; tail latency, not averages.
 Recording can be disabled with `record_frame_latency(false)`.
 
 ### Timeline Frame Pacing
@@ -89,7 +89,7 @@ via `timestampPeriod`. On the RTX 2060 the 640×480 triangle pass measures ~6 µ
   first-fit with alignment-aware free ranges, leading-pad reuse, and neighbor coalescing.
 - **Memory-type selection**: best-match against `VkPhysicalDeviceMemoryProperties`, with
   block selection filtered by each resource's required `memoryTypeBits` (multi-heap GPUs).
-- **Persistent mapping**: host-visible blocks return a stable `mapped` pointer — no
+- **Persistent mapping**: host-visible blocks return a stable `mapped` pointer; no
   per-object `vkMapMemory`.
 - **API**: `create_buffer()`, `bind_image()`, `destroy_allocation()`, `stats()`.
 
@@ -146,11 +146,11 @@ execute via `vkCmdExecuteCommands` inside one primary render pass.
 
 Two execution backends, selected with `set_job_system`:
 
-- **Job system (default for the engine frame path)** — band jobs fork onto the
+- **Job system (default for the engine frame path)**; band jobs fork onto the
   prioritized `JobSystem`'s persistent workers as allocation-free function pointers
   (`submit_raw`), joined with a `JobCounter`. No thread creation and no heap allocation
   per frame. Band 0 records on the calling thread while the rest run on workers.
-- **Ad-hoc threads (fallback)** — original behavior; a thread per band per frame.
+- **Ad-hoc threads (fallback)**; original behavior; a thread per band per frame.
   Kept for embedders that do not run a job system.
 
 The contention stress test exercises both backends in alternating waves.
@@ -178,16 +178,16 @@ Key hardware tests (`tests/unit/test_rendering.cpp`):
 - `VulkanHardware.DescriptorReflectionAndUboRender`
 - `VulkanHardware.RenderGraphTwoPassBarriersAndRender`
 - `VulkanHardware.ParallelRecorderMultithreadedBands`
-- `VulkanHardware.ParallelRecorderContentionStress` — repeated multithreaded
+- `VulkanHardware.ParallelRecorderContentionStress`; repeated multithreaded
   recording waves with band count above core count (TSan pressure test)
 - Allocator/upload-ring sub-allocation and byte-verification tests
 
 Robustness suites (`tests/unit/test_reflector_and_allocator_robustness.cpp`):
 
-- `SpirvReflector.*` — the reflector survives truncation, lying instruction
+- `SpirvReflector.*`; the reflector survives truncation, lying instruction
   word counts, and 2000 iterations of random byte corruption of a real shader
   without out-of-bounds reads
-- `VulkanAllocator.RandomizedAllocFreePreservesDisjointness` — randomized
+- `VulkanAllocator.RandomizedAllocFreePreservesDisjointness`; randomized
   alloc/free sequences (fixed seed) verified for non-overlap and full
   reclamation
 
@@ -207,14 +207,14 @@ Shader compilation prefers `glslc` (shaderc) and falls back to
 `glslangValidator -V` where glslc is not packaged.
 
 CI runs this exact preset on Mesa lavapipe (software GPU) with the validation layer
-enabled — see `.github/workflows/test.yml`.
+enabled; see `.github/workflows/test.yml`.
 
 ## Compute
 
 `VulkanCompute` (`engine/render/vulkan_compute.hpp`) dispatches compute pipelines on the
 compute-capable queue with event-based synchronization: record a dispatch, signal an
 `VkEvent`, then have graphics waits consume it (`wait_events`) for a compute-to-graphics
-handoff inside one submission — no queue round-trip. Pipelines load through
+handoff inside one submission; no queue round-trip. Pipelines load through
 `VulkanPipeline::load_shader_stage_file(..., "compute")` and
 `create_compute_pipeline`. Covered by `VulkanHardware.ComputeToGraphicsEventHandoff`
 (compute fills a storage buffer; a graphics pipeline renders it; the result is verified
@@ -236,7 +236,7 @@ data validated against the analytic rotation.
 
 The `cull_and_draw.comp` + `gpu_objects` pipeline implements a CPU-independent draw path:
 compute culls each instance's bounding sphere against view-frustum planes, compacts
-accepted indices into a list, and **atomically maintains the indirect draw command** —
+accepted indices into a list, and **atomically maintains the indirect draw command** , 
 graphics executes `vkCmdDrawIndirect` and the vertex shader resolves
 `compacted[gl_InstanceIndex]`. The CPU never touches per-instance draw data; it only
 publishes instance state. `VulkanHardware.GpuDrivenCullIndirectDraw` verifies both
@@ -291,7 +291,7 @@ are tested against coarser, cheaper texels.
 ## Real-Depth Occlusion: End-to-End Pyramid
 
 `VulkanHardware.RealDepthPyramidOcclusion` closes the loop with no CPU depth
-knowledge: render a wall+cube scene (D32 depth stored — `VulkanOffscreenTarget`
+knowledge: render a wall+cube scene (D32 depth stored; `VulkanOffscreenTarget`
 depth attachments use `STORE` so the pyramid path can copy them), copy the actual
 depth attachment to a buffer (`vkCmdCopyImageToBuffer`), reduce it on the GPU, then
 cull against that pyramid. The cube behind the wall is occlusion-culled by real
@@ -303,7 +303,7 @@ projection mapping.
 `depth_reduce_mips.comp` builds a 4-level MAX pyramid from the copied depth
 buffer: 8x8 tiles of 32px texels, then 4x4 @ 64px, 2x2 @ 128px, and a 1x1 whole-
 frame max (85 words total). One level per dispatch with a buffer barrier between
-levels — a single dispatch cannot synchronize across workgroups, so inter-level
+levels; a single dispatch cannot synchronize across workgroups, so inter-level
 visibility must come from explicit barriers. Level 0 verifies analytically
 against the projection mapping; level 3 equals the nearest rendered depth in the
 frame.
@@ -319,9 +319,9 @@ pipeline the async-compute primitives were built for: the compute queue produces
 NEXT frame's GPU-driven draw state (per-frame ring generation, then GPU-side
 frustum culling that maintains the indirect draw's instanceCount), while the
 graphics queue renders frame N's already-culled state. Ordering is one frame of
-latency — compute for frame N+1 is submitted before graphics for frame N, and
+latency; compute for frame N+1 is submitted before graphics for frame N, and
 graphics waits on compute N's timeline value (`VK_PIPELINE_STAGE_DRAW_INDIRECT_BIT`
-included in the wait mask) — no CPU round-trip, no CPU touch of per-frame draw
+included in the wait mask); no CPU round-trip, no CPU touch of per-frame draw
 data after setup. Per-frame command buffers + fences are required: re-recording
 or fence-resetting while frame N is still pending violates
 VUID-vkQueueSubmit-pCommandBuffers-00071 / VUID-vkResetFences-pFences-01123.
@@ -342,7 +342,7 @@ elements stay identical, and the animation round-trips to a byte-identical frame
 
 ## Remaining Roadmap
 
-1. **Cross-vendor hardware runs** (AMD/Intel/mobile) — requires physical hardware or a
+1. **Cross-vendor hardware runs** (AMD/Intel/mobile); requires physical hardware or a
    GPU CI service; the lavapipe CI job covers driver-independent correctness.
 2. Sampled-image pyramid (depth -> image with VK_IMAGE_USAGE_SAMPLED, filterable
    reduction) to replace the buffer-copy path, and hierarchical per-tile descent

@@ -6,27 +6,27 @@ A data-oriented C++ engine with deterministic simulation, lock-free concurrency,
 
 ```
 include/engine/core/
-├── deterministic_runtime.hpp  — Fixed-step scheduler, SPSC/MPSC, replay, state hash
-├── ecs.hpp                    — Archetype ECS, queries, change tracking, entity recycling,
+├── deterministic_runtime.hpp ; Fixed-step scheduler, SPSC/MPSC, replay, state hash
+├── ecs.hpp                   ; Archetype ECS, queries, change tracking, entity recycling,
 │                                component pools, parallel system execution, bump allocator
-├── clock.hpp                  — SteadyClock, ManualTimer, ScopedTimer
-├── thread_pool.hpp            — Fixed-size pool with CPU affinity
-├── replay.hpp                 — Versioned portable binary replay
-└── engine.hpp                 — Engine facade (Result<T> error model)
+├── clock.hpp                 ; SteadyClock, ManualTimer, ScopedTimer
+├── thread_pool.hpp           ; Fixed-size pool with CPU affinity
+├── replay.hpp                ; Versioned portable binary replay
+└── engine.hpp                ; Engine facade (Result<T> error model)
 
 include/engine/render/
-├── vulkan_context.hpp         — Vulkan instance/device abstraction (Qt-free)
-├── vulkan_surface.hpp         — Platform surface creation (X11/Wayland/Win32)
-├── vulkan_swapchain.hpp       — Swapchain management (format/present mode selection)
-├── vulkan_render_pass.hpp     — Render pass + framebuffers + depth resources
-├── vulkan_pipeline.hpp        — Graphics pipeline + SPIR-V shader loading
-├── vulkan_renderer.hpp        — Command buffers, frame sync, draw loop
-└── software_rasterizer.hpp    — Deterministic CPU rasterizer for testing
+├── vulkan_context.hpp        ; Vulkan instance/device abstraction (Qt-free)
+├── vulkan_surface.hpp        ; Platform surface creation (X11/Wayland/Win32)
+├── vulkan_swapchain.hpp      ; Swapchain management (format/present mode selection)
+├── vulkan_render_pass.hpp    ; Render pass + framebuffers + depth resources
+├── vulkan_pipeline.hpp       ; Graphics pipeline + SPIR-V shader loading
+├── vulkan_renderer.hpp       ; Command buffers, frame sync, draw loop
+└── software_rasterizer.hpp   ; Deterministic CPU rasterizer for testing
 
 Concurrency Primitives
-├── BoundedQueue<T,N>          — Single-thread ring buffer
-├── SpscChannel<T,N>           — Lock-free SPSC (1P/1C)
-└── MpscChannel<T,N>           — Lock-free MPSC (Vyukov, NP/1C)
+├── BoundedQueue<T,N>         ; Single-thread ring buffer
+├── SpscChannel<T,N>          ; Lock-free SPSC (1P/1C)
+└── MpscChannel<T,N>          ; Lock-free MPSC (Vyukov, NP/1C)
 ```
 
 ## Build
@@ -101,8 +101,8 @@ Archetype-based SoA layout:
 - **Entity**: 8 bytes with recycling and generation counter
 - **Query API**: `query<T1,T2>(f)`, `query_if<T>(pred, action)`, `count_if<T>(pred)`
 - **Change tracking**: `mark_dirty<T>()`, `set_component<T>()`, `is_dirty<T>()`, `clear_dirties()`
-- **Parallel execution**: `run_parallel()` — independent systems run concurrently via ThreadPool
-- **Component pools**: `ComponentPool<T>` — pre-allocated slots, zero steady-state allocation
+- **Parallel execution**: `run_parallel()`; independent systems run concurrently via ThreadPool
+- **Component pools**: `ComponentPool<T>`; pre-allocated slots, zero steady-state allocation
 - **Bump allocator**: Zero-allocation simulation phase
 - **System scheduler**: Topological ordering with wave-based parallel partitioning
 
@@ -136,13 +136,13 @@ build/headless-debug/bin/omnicpp_deterministic_runtime_benchmark --output result
 ## Project Structure
 
 ```
-include/engine/core/          — 6 verified core headers
-include/engine/render/        — 7 rendering headers (complete pipeline)
-src/engine/core/              — 1 engine implementation
-src/engine/render/            — 6 Vulkan implementations
-tests/unit/                   — Unit tests (Google Test)
-tests/performance/            — Benchmark (JSON output)
-tests/archive/                — Archived legacy subsystem tests
-legacy/archive/               — Archived legacy code (138 files)
-.github/workflows/            — CI matrix (debug, release, TSan, ASan, docs)
+include/engine/core/         ; 6 verified core headers
+include/engine/render/       ; 7 rendering headers (complete pipeline)
+src/engine/core/             ; 1 engine implementation
+src/engine/render/           ; 6 Vulkan implementations
+tests/unit/                  ; Unit tests (Google Test)
+tests/performance/           ; Benchmark (JSON output)
+tests/archive/               ; Archived legacy subsystem tests
+legacy/archive/              ; Archived legacy code (138 files)
+.github/workflows/           ; CI matrix (debug, release, TSan, ASan, docs)
 ```
