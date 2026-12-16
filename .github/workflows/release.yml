@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      attestations: write
+      id-token: write
     timeout-minutes: 60
     steps:
       - name: Checkout code
@@ -52,7 +54,12 @@ jobs:
       - name: Create packages
         run: |
           python OmniCppController.py package all release
-      
+
+      - name: Attest package provenance (OMNI-CORE 11h/11j)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # estate canonical pin
+        with:
+          subject-path: 'packages/**'
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         with:
